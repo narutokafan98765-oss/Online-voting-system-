@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Online Voting System - College Election 2026</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: lightgray;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            width: 350px;
+            margin: auto;
+            border-radius: 10px;
+        }
+
+        input {
+            padding: 8px;
+            width: 90%;
+            margin-bottom: 10px;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            background: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: green;
+        }
+
+        .winner {
+            color: red;
+            font-weight: bold;
+        }
+
+        .admin-panel {
+            display: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Online Voting System</h1>
+<h2>College Election 2026</h2>
+
+<div class="container">
+
+    <h3>Enter Your Name</h3>
+    <input type="text" id="voterName" placeholder="Enter your name">
+
+    <h3>Vote Your Candidate</h3>
+
+    <button onclick="vote('Satyam')">Satyam</button>
+    <button onclick="vote('Munim')">Munim</button>
+    <button onclick="vote('Alok')">Alok</button>
+
+    <h3>Results:</h3>
+    <p id="result1"></p>
+    <p id="result2"></p>
+    <p id="result3"></p>
+
+    <hr>
+
+    <h3>Admin Login</h3>
+    <input type="password" id="adminPass" placeholder="Enter admin password">
+    <button onclick="adminLogin()">Login</button>
+
+    <div class="admin-panel" id="adminPanel">
+        <h3>Admin Panel</h3>
+        <button onclick="resetVotes()">Reset Votes</button>
+    </div>
+
+</div>
+
+<script>
+
+let votes = JSON.parse(localStorage.getItem("votes")) || {
+    "Satyam": 0,
+    "Munim": 0,
+    "Alok": 0
+};
+
+let votedUsers = JSON.parse(localStorage.getItem("votedUsers")) || [];
+
+updateResults();
+
+function vote(candidate) {
+
+    let name = document.getElementById("voterName").value.trim();
+
+    if(name === "") {
+        alert("Please enter your name");
+        return;
+    }
+
+    if(votedUsers.includes(name)) {
+        alert("You already voted!");
+        return;
+    }
+
+    votes[candidate]++;
+    votedUsers.push(name);
+
+    localStorage.setItem("votes", JSON.stringify(votes));
+    localStorage.setItem("votedUsers", JSON.stringify(votedUsers));
+
+    updateResults();
+    alert("Vote submitted successfully!");
+}
+
+function updateResults() {
+
+    let total = votes["Satyam"] + votes["Munim"] + votes["Alok"];
+
+    let s = votes["Satyam"];
+    let m = votes["Munim"];
+    let a = votes["Alok"];
+
+    let max = Math.max(s, m, a);
+
+    document.getElementById("result1").innerHTML =
+        "Satyam: " + s + " votes (" + percentage(s,total) + "%)";
+
+    document.getElementById("result2").innerHTML =
+        "Munim: " + m + " votes (" + percentage(m,total) + "%)";
+
+    document.getElementById("result3").innerHTML =
+        "Alok: " + a + " votes (" + percentage(a,total) + "%)";
+
+    highlightWinner(max);
+}
+
+function percentage(count,total) {
+    if(total === 0) return 0;
+    return ((count/total)*100).toFixed(1);
+}
+
+function highlightWinner(max) {
+
+    document.getElementById("result1").className =
+        votes["Satyam"] === max && max !== 0 ? "winner" : "";
+
+    document.getElementById("result2").className =
+        votes["Munim"] === max && max !== 0 ? "winner" : "";
+
+    document.getElementById("result3").className =
+        votes["Alok"] === max && max !== 0 ? "winner" : "";
+}
+
+function adminLogin() {
+    let pass = document.getElementById("adminPass").value;
+
+    if(pass === "admin123") {
+        document.getElementById("adminPanel").style.display = "block";
+        alert("Admin Login Successful");
+    } else {
+        alert("Wrong Password");
+    }
+}
+
+function resetVotes() {
+    if(confirm("Are you sure to reset votes?")) {
+        localStorage.removeItem("votes");
+        localStorage.removeItem("votedUsers");
+        location.reload();
+    }
+}
+
+</script>
+
+</body>
+</html>
